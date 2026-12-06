@@ -1,0 +1,23 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg"
+     width="300" height="220">
+
+    <rect width="300" height="220" fill="#f3f3f3"/>
+
+    <text x="150" y="100"
+          font-family="Arial"
+          font-size="24"
+          font-weight="bold"
+          fill="#075487"
+          text-anchor="middle">
+        TOOLSHOP
+    </text>
+
+    <text x="150" y="130"
+          font-family="Arial"
+          font-size="15"
+          fill="#888888"
+          text-anchor="middle">
+        Няма изображение
+    </text>
+
+</svg>

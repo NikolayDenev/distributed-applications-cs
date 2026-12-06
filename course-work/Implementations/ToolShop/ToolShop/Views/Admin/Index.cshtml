@@ -1,0 +1,42 @@
+﻿@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityUser>
+@inject Microsoft.AspNetCore.Identity.UserManager<Microsoft.AspNetCore.Identity.IdentityUser> UserManager
+
+<h1>Yправление на потребители </h1>
+
+<table class="table">
+	<thead>
+		<tr>
+			<th>Имейл</th>
+			<th>Роля</th>
+			<th>Действия</th>
+		</tr>
+	</thead>
+	<tbody>
+		@foreach (var user in Model)
+		{
+			<tr>
+				<td>@user.Email</td>
+				<td>
+					@(await UserManager.IsInRoleAsync(user, "Admin")
+					? "Admin" : "User")
+				</td>
+				<td>
+					@if (user.Id != UserManager.GetUserId(User))
+					{
+						<form asp-action="Change Role" method="post">
+							<input type ="hidden" name="id" value="@user.Id" />
+
+							<select name="role">
+								<option value="User">User</option>
+								<option value="Admin">Admin</option>
+							</select>
+							<button class="btn btn-primary">
+								Запази
+							</button>
+						</form>
+					}
+				</td>
+			</tr>
+		}
+	</tbody>
+</table>

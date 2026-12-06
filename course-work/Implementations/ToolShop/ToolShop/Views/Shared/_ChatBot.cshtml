@@ -1,0 +1,131 @@
+﻿@if (User.Identity?.IsAuthenticated == true)
+{
+    <div style="position:fixed; bottom:20px; right:20px; z-index:9999;">
+
+        <button type="button" class="btn btn-warning"
+        onclick="document.getElementById('chatBox').hidden = 
+    !document.getElementById('chatBox').hidden">
+            🤖 AI Консултант 
+        </button>
+        <div id="chatBox" hidden
+            class="card p-3 shadow"
+            style="width:330px;">
+
+            <h5>ToolShop Assistant</h5>
+
+            <div id="answer"
+                style="white-space:pre-wrap;
+                height:350px;
+                overflow:auto;
+                font-size:14px">
+                Как да ви помогна?
+           </div>
+
+           <form id="chatForm">
+               @Html.AntiForgeryToken()
+
+               <input name="question"
+                   class="form-control mt-3"
+                   maxlength="1000"
+                   placeholder="Напиши въпроса..."
+                   required />
+
+                   <button type ="submit" class="btn btn-warning mt-2">
+                    Изпрати
+                   </button>
+           </form>
+        </div>
+
+    </div>
+    <script>
+        let chatHistory = [];
+
+        function addMessage(text, isUser){
+            const chat = document.getElementById('answer');
+            const message = document.createElement('div');
+
+            message.className = isUser
+            ? 'bg-warning p-2 mb-2 rounded text-end'
+            : 'bg-light p-2 mb-2 rounded';
+
+            message.textContent = text;
+
+            chat.appendChild(message);
+            chat.scrollTop = chat.scrollHeight;
+            return message;
+
+        }
+        document.getElementById('chatForm').onsubmit =
+            async function (e) {
+                e.preventDefault();
+
+                    const formData = new FormData(this);
+                    const question = formData.get('question');
+
+                    if(!question.trim()) return;
+
+
+
+                    formData.append('history', chatHistory.slice(-10).join('\n'));
+                    addMessage(question, true);
+                    const answer = addMessage('AI анализира... ',false);
+                    const button = this.querySelector('button');
+                    button.disabled = true;
+                    this.reset();
+
+                    try{
+                          const response = await fetch('/Chat/Ask', {
+                        method: 'POST',
+                        body:  formData
+                    });
+                    
+                  
+
+                    if (!response.ok)
+                        throw new Error('HTTP ' + response.status);
+
+                    const data = await response.json();
+
+                    answer.textContent = data.answer;
+                    chatHistory.push('Клиент: ' + question);
+                    chatHistory.push('AI: ' + data.answer);
+                    chatHistory = chatHistory.slice(-10);
+
+                    for (const product of (data.products || [])) {
+                        const card = document.createElement('div');
+                        card.className = 'card p-2 mt-2';
+
+                        const image = document.createElement('img');
+                        image.src = product.imageUrl;
+                        image.style.width = '120px';
+
+                        const name = document.createElement('strong');
+                        name.textContent = product.name;
+
+                        const price = document.createElement('p');
+                        price.textContent = product.price + ' €';
+
+                        const link = document.createElement('a');
+                        link.href = '/Tools/Details/' + product.id;
+                        link.textContent = 'Разгледай продукта';
+                        link.className = 'btn btn-warning';
+
+                        card.append(image, name, price, link);
+                        answer.appendChild(card);
+                    }
+                }
+                catch (error) {
+                    answer.textContent = 'Грешка: ' + error.message;
+                    console.error(error);
+                }
+                finally{
+                    button.disabled = false;
+
+                    const chat = document.getElementById('answer')
+                    chat.scrollTop = chat.scrollHeight;
+                }
+            };
+    </script>
+    }
+
+

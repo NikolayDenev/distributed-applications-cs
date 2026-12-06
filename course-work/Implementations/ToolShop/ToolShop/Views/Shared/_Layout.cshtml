@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ToolShop</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ToolShop.styles.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header>
+        <div class="shop-header py-4">
+            <div class="container d-flex justify-content-between align-items-center">
+
+                <a asp-area=""
+                asp-controller="Home"
+                asp-action="Index"
+                class="shop-logo">
+                Tool<span>SHOP</span>
+
+                <small>Инструменти за всеки майстор</small>
+            </a>
+            <div class="text-white d-none d-md-block">
+                Машини|Инструменти|Професионална техника
+            </div>
+            </div>
+        </div>
+
+        <nav class="shop-nav py-2">
+            <div class="container d-flex align-items-center flex-wrap gap-2">
+
+                <a asp-area="" asp-controller="Home"
+                asp-action="Index" class="btn shop-btn">
+                Начало
+            </a>
+                <a asp-area="" asp-controller="Categories"
+                   asp-action="Index" class="btn shop-btn">
+                    = Категории
+                </a>
+                <a asp-area="" asp-controller="Brands"
+                   asp-action="Index" class="btn shop-btn">
+                    Марки
+                </a>
+                <a asp-area="" asp-controller="Tools"
+                   asp-action="Index" class="btn shop-btn">
+                    Инструменти
+                </a>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form action="/Tools/Index"                  
+                     method="get"
+                     class="d-flex flex-grow-1 gap-2">
+
+
+                         <input type="text" 
+                             name="search"
+                             class="form-control"
+                             placeholder="Търси инструменти ... "/>
+
+                             <button type="submit"
+                                 class="btn btn-light">
+                                 Търси
+                             </button>
+                   
+                 </form>
+                }
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-area="" asp-controller="Admin"
+                       asp-action="Index" class="btn shop-btn">
+                        Администрация
+                    </a>
+                }
+                <div class="ms-auto">
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+        </header>
+
+        <main class="container flex-grow-1 py-4">
+            @RenderBody()
+        </main>
+        <footer class="shop-footer text-center py-4">
+            <div class="container">
+                &copy; 2026 ToolShop - Магазин за инструменти
+            </div>
+        </footer>
+
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+
+        @await RenderSectionAsync("Scripts", required: false)
+
+        <partial name="_ChatBot" />
+
+</body>
+</html>
